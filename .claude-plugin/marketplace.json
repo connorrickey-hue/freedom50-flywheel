@@ -1,0 +1,13 @@
+{
+  "name": "freedom50",
+  "owner": { "name": "Connor Rickey" },
+  "metadata": { "description": "Freedom50 tools for videography business owners." },
+  "plugins": [
+    {
+      "name": "client-flywheel",
+      "source": "./client-flywheel",
+      "description": "The Client Flywheel: LinkedIn outreach triage, DM drafts in a proven style, daily IMPACT posts and a live dashboard for your video business.",
+      "version": "0.1.0"
+    }
+  ]
+}

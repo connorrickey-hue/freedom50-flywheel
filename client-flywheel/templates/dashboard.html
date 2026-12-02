@@ -1,0 +1,535 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500;112,700;112,800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+#dash-root { --dash-gutter: 0; }
+.bx {
+  --bx-bg: #0E1311; --bx-panel: #151C19; --bx-panel-2: #1A2320; --bx-line: #25302B; --bx-line-2: #33413A;
+  --bx-fg: #ECEFE9; --bx-muted: #8D9A93; --bx-dim: #5F6B65;
+  --bx-ember: #FF8A3D; --bx-sand: #E9C46A; --bx-moss: #9BCB7A; --bx-juniper: #4FB3A9; --bx-sky: #7FA7D9;
+  --bx-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --bx-body: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --bx-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+  background:
+    radial-gradient(900px 420px at 92% -8%, rgba(255,138,61,.16), transparent 60%),
+    radial-gradient(700px 380px at -10% 30%, rgba(79,179,169,.08), transparent 60%),
+    var(--bx-bg);
+  color: var(--bx-fg); font-family: var(--bx-body); font-size: 14px; line-height: 1.5;
+  padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100%;
+}
+.bx-in { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px; padding-inline: clamp(0px, 2vw, 24px); }
+.bx a { color: inherit; }
+.bx-eyebrow { font-family: var(--bx-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--bx-muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bx-live { display: inline-flex; align-items: center; gap: 6px; color: var(--bx-moss); }
+.bx-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--bx-moss); box-shadow: 0 0 0 0 rgba(155,203,122,.6); }
+@media (prefers-reduced-motion: no-preference) { .bx-live i { animation: bxpulse 2.4s infinite; } }
+@keyframes bxpulse { 0% { box-shadow: 0 0 0 0 rgba(155,203,122,.55); } 70% { box-shadow: 0 0 0 8px rgba(155,203,122,0); } 100% { box-shadow: 0 0 0 0 rgba(155,203,122,0); } }
+
+.bx-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; }
+.bx-hero h1 { font-family: var(--bx-display); font-weight: 800; font-stretch: 112%; font-size: clamp(34px, 6.4vw, 80px); line-height: .92; overflow-wrap: anywhere; letter-spacing: -.02em; margin: 14px 0 18px; text-transform: uppercase; }
+.bx-hero h1 span { color: var(--bx-ember); }
+.bx-lede { font-size: 16px; color: var(--bx-muted); max-width: 58ch; margin: 0; text-wrap: pretty; }
+.bx-lede b { color: var(--bx-fg); font-weight: 600; font-family: var(--bx-mono); }
+.bx-hot { position: relative; width: 210px; aspect-ratio: 1; max-width: 100%; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  background: radial-gradient(circle at 50% 45%, rgba(255,138,61,.28), rgba(255,138,61,.04) 62%, transparent 70%);
+  border: 1px solid rgba(255,138,61,.35); }
+.bx-hot::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(255,138,61,.3); }
+.bx-hot-n { font-family: var(--bx-display); font-weight: 800; font-stretch: 112%; font-size: 92px; line-height: 1; color: var(--bx-ember); font-variant-numeric: tabular-nums; text-shadow: 0 0 40px rgba(255,138,61,.45); }
+.bx-hot-l { font-family: var(--bx-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--bx-fg); margin-top: 4px; }
+
+.bx-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--bx-line); border-radius: 14px; background: rgba(21,28,25,.7); backdrop-filter: blur(6px); overflow: hidden; }
+.bx-stat { padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; border-left: 1px solid var(--bx-line); }
+.bx-stat:first-child { border-left: 0; }
+.bx-stat .l { font-family: var(--bx-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--bx-muted); }
+.bx-stat .v { font-family: var(--bx-display); font-weight: 700; font-stretch: 112%; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; min-height: 1.1em; }
+.bx-stat .n { font-size: 12px; color: var(--bx-dim); }
+.bx-stat.ok .v { color: var(--bx-moss); }
+
+.bx-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid var(--bx-line); padding-bottom: 12px; }
+.bx h2 { font-family: var(--bx-display); font-weight: 700; font-stretch: 112%; font-size: 22px; letter-spacing: .01em; text-transform: uppercase; margin: 0; }
+.bx-sec-note { font-size: 13px; color: var(--bx-muted); max-width: 60ch; margin: 0; }
+
+.bx-queue { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; min-height: 140px; }
+.bx-card { position: relative; background: linear-gradient(180deg, var(--bx-panel-2), var(--bx-panel)); border: 1px solid var(--bx-line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; transition: border-color .2s, transform .2s; }
+.bx-card:hover { border-color: var(--bx-line-2); }
+@media (prefers-reduced-motion: no-preference) { .bx-card:hover { transform: translateY(-2px); } }
+.bx-card-head { display: flex; gap: 12px; align-items: center; }
+.bx-av { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-family: var(--bx-display); font-weight: 700; font-size: 14px; color: var(--bx-bg); background: var(--bx-muted); }
+.bx-who { min-width: 0; flex: 1; }
+.bx-name { font-weight: 600; font-size: 15px; text-decoration: none; display: inline-block; }
+a.bx-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bx-role { font-size: 12.5px; color: var(--bx-muted); overflow-wrap: anywhere; line-height: 1.35; }
+.bx-msg { display: flex; flex-direction: column; gap: 6px; }
+.bx-msg-l { font-family: var(--bx-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--bx-muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bx-said { margin: 0; font-size: 14px; line-height: 1.5; }
+.bx-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--bx-muted); }
+.bx-next strong { color: var(--bx-fg); font-weight: 600; }
+.bx-due { font-family: var(--bx-mono); font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--bx-bg); border: 1px solid var(--bx-line); color: var(--bx-fg); }
+.bx-needs { font-size: 12.5px; color: var(--bx-sand); display: flex; gap: 6px; }
+.bx-draft { margin: 0; padding: 14px 16px; border-radius: 12px; background: rgba(14,19,17,.7); border: 1px solid var(--bx-line); font-size: 13.5px; line-height: 1.55; color: #D5DBD6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bx-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bx-btn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--bx-line-2); background: var(--bx-fg); color: var(--bx-bg); cursor: pointer; }
+.bx-btn:hover { background: #fff; }
+.bx-btn.sm { padding: 4px 10px; font-size: 11.5px; }
+.bx-btn.ghost { background: transparent; color: var(--bx-fg); text-decoration: none; }
+.bx-btn.ghost:hover { border-color: var(--bx-muted); }
+.bx-btn:focus-visible, .bx-name:focus-visible { outline: 2px solid var(--bx-ember); outline-offset: 2px; }
+.bx-empty, .bx-err { color: var(--bx-muted); font-size: 14px; }
+.bx-err { color: var(--bx-ember); }
+
+.bx-flow { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; min-height: 200px; }
+.bx-camp { background: var(--bx-panel); border: 1px solid var(--bx-line); border-radius: 16px; padding: 20px; min-width: 0; }
+.bx-camp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.bx-camp-name { font-family: var(--bx-display); font-weight: 700; font-stretch: 112%; font-size: 17px; text-transform: uppercase; }
+.bx-camp-meta { font-family: var(--bx-mono); font-size: 11px; color: var(--bx-muted); }
+.bx-stages { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: end; gap: 8px; }
+.bx-stage { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bx-stage .num { font-family: var(--bx-display); font-weight: 700; font-stretch: 112%; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.bx-stage .lbl { font-family: var(--bx-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--bx-muted); }
+.bx-col { height: 90px; display: flex; align-items: flex-end; background: repeating-linear-gradient(0deg, transparent 0 17px, rgba(255,255,255,.035) 17px 18px); border-radius: 8px; overflow: hidden; }
+.bx-col > div { width: 100%; border-radius: 8px 8px 0 0; min-height: 3px; }
+.bx-conv { align-self: center; text-align: center; font-family: var(--bx-mono); font-size: 11px; color: var(--bx-fg); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--bx-line-2); background: var(--bx-bg); white-space: nowrap; margin-bottom: 30px; }
+.bx-conv::after { content: " →"; color: var(--bx-muted); }
+.bx-tip { position: absolute; pointer-events: none; background: #0A0E0C; border: 1px solid var(--bx-line-2); box-shadow: 0 10px 30px rgba(0,0,0,.5); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--bx-fg); white-space: nowrap; z-index: 5; }
+
+.bx-tablewrap { overflow-x: auto; border: 1px solid var(--bx-line); border-radius: 16px; background: var(--bx-panel); }
+.bx-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.bx-table th { text-align: left; font-family: var(--bx-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--bx-muted); font-weight: 500; padding: 12px 16px; border-bottom: 1px solid var(--bx-line); white-space: nowrap; }
+.bx-table td { padding: 12px 16px; border-bottom: 1px solid var(--bx-line); vertical-align: top; }
+.bx-table tr:last-child td { border-bottom: 0; }
+.bx-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+.bx-table td.role { color: var(--bx-muted); max-width: 300px; }
+.bx-table td.nm { font-weight: 600; white-space: nowrap; }
+.bx-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.bx-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bx-panel-2); border: 1px solid var(--bx-line-2); white-space: nowrap; }
+.bx-tag.t-hi { color: var(--bx-ember); border-color: rgba(255,138,61,.4); }
+.bx-tag.t-int { color: var(--bx-juniper); border-color: rgba(79,179,169,.4); }
+.bx-tag.t-low { color: var(--bx-dim); }
+.bx-tag.t-book { color: var(--bx-moss); border-color: rgba(155,203,122,.4); }
+.bx-tag.t-partner { color: var(--bx-sky); border-color: rgba(127,167,217,.4); }
+.bx-tag.t-none { color: var(--bx-sand); border-color: rgba(233,196,106,.4); }
+.bx-group { display: flex; flex-direction: column; gap: 14px; }
+.bx-group + .bx-group { margin-top: 36px; }
+.bx-group-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.bx-group-head h3 { font-family: var(--bx-display); font-weight: 700; font-stretch: 112%; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+.bx-group-head .c { font-family: var(--bx-mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--bx-line-2); color: var(--bx-fg); }
+.bx-group-head p { margin: 0; font-size: 12.5px; color: var(--bx-muted); flex-basis: 100%; }
+.bx-group.reply .bx-group-head .c { color: var(--bx-ember); border-color: rgba(255,138,61,.45); }
+.bx-group.followup .bx-group-head .c { color: #B9A6E8; border-color: rgba(185,166,232,.45); }
+.bx-rows { border: 1px solid var(--bx-line); border-radius: 14px; background: var(--bx-panel); overflow: hidden; }
+.bx-row { display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(0, 2fr) auto auto; gap: 8px 16px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--bx-line); font-size: 13px; }
+.bx-row:first-child { border-top: 0; }
+.bx-row .nm { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.bx-row .nm a { text-decoration: none; } .bx-row .nm a:hover { text-decoration: underline; }
+.bx-row .what { color: var(--bx-muted); min-width: 0; }
+.bx-row .tg { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 760px) { .bx-row { grid-template-columns: 1fr auto; } .bx-row .what { grid-column: 1 / -1; grid-row: 2; } .bx-row .tg { display: none; } }
+.bx-card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.bx-av.t-hi { background: var(--bx-ember); } .bx-av.t-int { background: var(--bx-juniper); } .bx-av.t-partner { background: var(--bx-sky); }
+.bx-av.t-book { background: var(--bx-moss); } .bx-av.t-low { background: var(--bx-dim); } .bx-av.t-none { background: var(--bx-sand); }
+.bx-card.t-hi { border-color: rgba(255,138,61,.45); box-shadow: 0 0 0 1px rgba(255,138,61,.08), 0 18px 50px -24px rgba(255,138,61,.45); }
+
+.bx-post-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; color: var(--bx-muted); }
+.bx-post-bar .dash-select { min-width: 230px; background-color: var(--bx-panel); color: var(--bx-fg); border: 1px solid var(--bx-line-2); border-radius: 10px; }
+.bx-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; min-height: 160px; align-items: start; }
+.bx-post { --pc: var(--bx-muted); background: linear-gradient(180deg, var(--bx-panel-2), var(--bx-panel)); border: 1px solid var(--bx-line); border-top: 3px solid var(--pc); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bx-post.p-insight { --pc: var(--bx-juniper); } .bx-post.p-mindset { --pc: var(--bx-sky); } .bx-post.p-proof { --pc: var(--bx-moss); }
+.bx-post.p-authority { --pc: var(--bx-sand); } .bx-post.p-connection { --pc: #F08BA0; } .bx-post.p-transition { --pc: var(--bx-ember); }
+.bx-post-top { display: flex; align-items: center; gap: 10px; }
+.bx-post-l { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-family: var(--bx-display); font-weight: 800; font-size: 17px; color: var(--bx-bg); background: var(--pc); }
+.bx-post-p { font-family: var(--bx-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--pc); }
+.bx-post-n { margin-left: auto; font-family: var(--bx-mono); font-size: 11px; color: var(--bx-dim); white-space: nowrap; }
+.bx-post-hook { font-family: var(--bx-display); font-weight: 700; font-stretch: 112%; font-size: 19px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+.bx-post-angle { font-size: 12.5px; color: var(--bx-muted); margin: 0; }
+.bx-post-body { margin: 0; padding: 14px 16px; border-radius: 12px; background: rgba(14,19,17,.7); border: 1px solid var(--bx-line); font-size: 13.5px; line-height: 1.55; color: #D5DBD6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: hidden; position: relative; }
+.bx-post-body.open { max-height: none; }
+.bx-post-body:not(.open)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(rgba(14,19,17,0), rgba(14,19,17,.97)); }
+.bx-foot { font-size: 12px; color: var(--bx-dim); max-width: 70ch; line-height: 1.6; margin: 0; }
+
+@media (max-width: 760px) {
+  .bx-hero { grid-template-columns: 1fr; }
+  .bx-hot { width: 160px; justify-self: start; }
+  .bx-hot-n { font-size: 68px; }
+  .bx-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bx-stat { border-left: 0; border-top: 1px solid var(--bx-line); }
+  .bx-stat:nth-child(even) { border-left: 1px solid var(--bx-line); }
+  .bx-stat:nth-child(-n+2) { border-top: 0; }
+  .bx-stat:last-child { grid-column: 1 / -1; border-left: 0; }
+  .bx-stat .v { font-size: 28px; }
+}
+</style>
+
+<div class="bx">
+<div class="bx-in">
+  <header id="top" class="bx-hero">
+    <div>
+      <div class="bx-eyebrow"><span>__EYEBROW__</span><span class="bx-live"><i></i>Live from Dripify</span></div>
+      <h1>LinkedIn<br>Client-Getting<br><span>Flywheel</span></h1>
+      <p class="bx-lede"><b data-draw="num" data-source="queue_counts" data-field="replied" data-row="0">—</b> people have replied across your outreach campaigns. <b data-draw="num" data-source="queue_counts" data-field="reply" data-row="0">—</b> are waiting on a reply from you, <b data-draw="num" data-source="queue_counts" data-field="followup" data-row="0">—</b> follow-ups are due now and <b data-draw="num" data-source="queue_counts" data-field="waiting" data-row="0">—</b> threads are waiting on them. Every one of them is a shot at a booked call.</p>
+    </div>
+    <div class="bx-hot" id="hot-count" aria-label="Replies waiting on you">
+      <div>
+        <div class="bx-hot-n" data-draw="num" data-source="queue_counts" data-field="reply" data-row="0">—</div>
+        <div class="bx-hot-l">Need a reply<br>from you</div>
+      </div>
+    </div>
+  </header>
+
+  <section id="kpis" class="bx-strip" aria-label="Headline numbers">
+    <div class="bx-stat"><span class="l">Contacted</span><span class="v" data-draw="num" data-source="totals" data-field="contacted" data-row="0">—</span><span class="n">connection requests sent</span></div>
+    <div class="bx-stat"><span class="l">Accepted</span><span class="v" data-draw="num" data-fmt="pct" data-source="totals" data-field="acceptanceRate" data-row="0">—</span><span class="n">of requests</span></div>
+    <div class="bx-stat"><span class="l">Replied</span><span class="v" data-draw="num" data-fmt="pct" data-source="totals" data-field="replyRate" data-row="0">—</span><span class="n">of requests</span></div>
+    <div class="bx-stat ok"><span class="l">Calls booked</span><span class="v" data-draw="num" data-source="queue_counts" data-field="booked" data-row="0">—</span><span class="n">tagged Meeting booked</span></div>
+    <div class="bx-stat"><span class="l">On deck</span><span class="v" data-draw="num" data-source="totals" data-field="gettingReady" data-row="0">—</span><span class="n">leads not contacted yet</span></div>
+  </section>
+
+  <section id="queue">
+    <div class="bx-sec-head">
+      <h2>Reply queue</h2>
+      <p class="bx-sec-note">Grouped by who owes the next message. Labels are the lead's live Dripify tags. Each draft is split into Message 1 and Message 2. Copy, open LinkedIn, paste, or ask Claude to send the ones you approve.</p>
+    </div>
+    <div class="bx-group reply"><div class="bx-group-head"><h3>Needs your reply</h3><span class="c" data-draw="num" data-source="queue_counts" data-field="reply" data-row="0">—</span><p>They sent the last message. Highest-priority tags first.</p></div>
+      <div class="bx-queue" data-draw="queue" data-source="pipeline" data-group="reply"></div></div>
+    <div class="bx-group followup"><div class="bx-group-head"><h3>Follow-ups due</h3><span class="c" data-draw="num" data-source="queue_counts" data-field="followup" data-row="0">—</span><p>You sent the last message and they've gone quiet, or there's an intro you still owe.</p></div>
+      <div class="bx-queue" data-draw="queue" data-source="pipeline" data-group="followup"></div></div>
+    <div class="bx-group waiting"><div class="bx-group-head"><h3>Waiting on them</h3><span class="c" data-draw="num" data-source="queue_counts" data-field="waiting" data-row="0">—</span><p>You replied or followed up recently. Nudge on the date shown if they stay quiet.</p></div>
+      <div class="bx-rows" data-draw="rows" data-source="pipeline" data-group="waiting"></div></div>
+    <div class="bx-group later"><div class="bx-group-head"><h3>Booked and later</h3><span class="c" data-draw="num" data-source="queue_counts" data-field="later" data-row="0">—</span><p>Calls on the calendar and leads to pick back up later.</p></div>
+      <div class="bx-rows" data-draw="rows" data-source="pipeline" data-group="later"></div></div>
+  </section>
+
+  <section id="daily-posts">
+    <div class="bx-sec-head">
+      <h2>Daily posts</h2>
+      <p class="bx-sec-note">Three fresh drafts every morning, built on the IMPACT framework for the people you sell to. Pick one, make it yours, post it. Past days stay in the archive.</p>
+    </div>
+    <div class="bx-post-bar">
+      <label for="post-day">Showing</label>
+      <select id="post-day" class="dash-select" data-draw="postday" data-source="posts" aria-label="Day to show"></select>
+    </div>
+    <div class="bx-posts" data-draw="posts" data-source="posts"></div>
+  </section>
+
+  <section id="funnel">
+    <div class="bx-sec-head">
+      <h2>Campaign flow</h2>
+      <p class="bx-sec-note">Request, accept, reply. The chip between stages is the step's conversion rate.</p>
+    </div>
+    <div class="bx-flow" data-draw="funnel" data-source="campaigns"></div>
+  </section>
+
+  <section id="all-replies">
+    <div class="bx-sec-head">
+      <h2>Everyone who replied</h2>
+      <p class="bx-sec-note">Tags are live from Dripify. Leads who reply stay paused there until you resume them.</p>
+    </div>
+    <div class="bx-tablewrap">
+      <table class="bx-table" data-source="pipeline" data-row-key="leadId">
+        <thead><tr><th data-field="name">Lead</th><th data-field="title">Role</th><th data-field="campaign">Campaign</th><th data-field="tags">Tags</th><th data-field="nextStep">Next step</th></tr></thead>
+        <tbody data-draw="table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="bx-foot">Campaign numbers, replies and tags load live from Dripify each time this page opens. What each lead said, the next step and the drafts come from Claude's last triage of your inbox. Say "triage dripify" to refresh them, and "daily posts" for a fresh set of posts.</p>
+</div>
+</div>
+
+<script>
+window.flyCamps = __CAMPAIGNS_JSON__;
+
+window.flyLeads = async (items, call, campaign) => {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++; const it = items[i];
+      let l = {};
+      try { l = (await call('get_lead', {leadId: it.id})) || {}; } catch (e) { l = {}; }
+      out[i] = {leadId: String(it.id), name: [it.firstName, it.lastName].filter(Boolean).join(' '), title: l.title || it.occupation || '', company: l.company || '', campaign, tags: l.tags ? l.tags.map((t) => t.name).join(', ') : null, profileUrl: it.linkedinProfileUrl || '', ended: false};
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(4, items.length)}, worker));
+  return out;
+};
+
+flyCamps.forEach((c) => {
+  dash.loader(`${c.key}_stats`, {
+    description: 'Turns the campaign statistics into one row.',
+    fn: ({answer}) => {
+      const b = answer.leadStatusBreakdown || {};
+      return [{campaign: c.name, totalLeads: answer.totalLeads, contacted: answer.contactedLeads, accepted: answer.acceptanceRateLeads, acceptanceRate: answer.acceptanceRate, replied: answer.replyRateLeads, replyRate: answer.replyRate, inProgress: b.inProgress, gettingReady: b.gettingReady, paused: b.paused, failed: b.failed}];
+    }
+  });
+  dash.loader(`${c.key}_replied`, {
+    description: 'Looks up each paused lead to add their company and current tags.',
+    fn: ({answer, call}) => flyLeads((answer && answer.items) || [], call, c.name)
+  });
+  dash.loader(`${c.key}_ended`, {
+    description: 'Leads whose sequence has ended, as rows.',
+    fn: ({answer}) => ((answer && answer.items) || []).map((it) => ({leadId: String(it.id), name: [it.firstName, it.lastName].filter(Boolean).join(' '), title: it.occupation || '', company: '', campaign: c.name, tags: null, profileUrl: it.linkedinProfileUrl || '', ended: true}))
+  });
+});
+
+dash.calc('campaigns', {
+  inputs: flyCamps.map((c) => `${c.key}_stats`),
+  title: 'All campaigns',
+  description: 'One row per outreach campaign.',
+  fn: (...campaignStats) => campaignStats.flat()
+});
+dash.calc('totals', {
+  inputs: ['campaigns'],
+  title: 'Campaign totals',
+  description: 'All campaigns added up. Rates are accepted or replied divided by contacted.',
+  fn: (campaigns) => {
+    const sum = (k) => campaigns.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+    const contacted = sum('contacted'), accepted = sum('accepted'), replied = sum('replied');
+    return [{contacted, accepted, replied,
+      acceptanceRate: contacted ? Math.round(accepted / contacted * 1000) / 10 : 0,
+      replyRate: contacted ? Math.round(replied / contacted * 1000) / 10 : 0,
+      gettingReady: sum('gettingReady'), totalLeads: sum('totalLeads')}];
+  }
+});
+dash.calc('pipeline', {
+  inputs: [...flyCamps.map((c) => `${c.key}_replied`), ...flyCamps.map((c) => `${c.key}_ended`), 'triage'],
+  title: 'Replies and follow-ups with triage notes',
+  description: 'Each paused lead, plus ended-sequence leads with notes, joined to the last triage. Group says who owes the next message. Label comes from the live Dripify tags.',
+  fn: (...repliedThenEndedThenNotes) => {
+    const notes = repliedThenEndedThenNotes.at(-1);
+    const n = flyCamps.length;
+    const replied = repliedThenEndedThenNotes.slice(0, n).flat();
+    const endedAll = repliedThenEndedThenNotes.slice(n, 2 * n).flat();
+    const byId = new Map(notes.map((x) => [String(x.leadId), x]));
+    const ended = endedAll.filter((l) => byId.has(l.leadId));
+    const rank = {'t-book': 0, 't-hi': 1, 't-none': 2, 't-int': 3, 't-partner': 4, 't-low': 5};
+    return [...replied, ...ended].map((l) => {
+      const note = byId.get(l.leadId);
+      const tags = l.tags != null ? l.tags : (note ? note.tags || '' : '');
+      const booked = /Meeting booked/i.test(tags);
+      const group = booked ? 'later' : (note ? note.bucket : 'reply');
+      const level = flyLevel(tags);
+      return {...l, tags, group, level, levelRank: rank[level] ?? 9,
+        replied: !l.ended || (note && note.bucket === 'reply'),
+        said: note ? note.said : 'Replied since the last triage. Open the thread in Dripify.',
+        nextStep: note ? note.nextStep : 'Read and reply',
+        due: note ? note.due : '', needs: note ? note.needs : '', draft: note ? note.draft : '', draft2: note ? (note.draft2 || '') : ''};
+    }).sort((a, b) => a.levelRank - b.levelRank || String(a.due).localeCompare(String(b.due)));
+  }
+});
+dash.calc('queue_counts', {
+  inputs: ['pipeline'],
+  title: 'Reply queue counts',
+  description: 'How many leads sit in each group, how many have replied, and how many are booked.',
+  fn: (pipeline) => {
+    const n = (g) => pipeline.filter((r) => r.group === g).length;
+    return [{replied: pipeline.filter((r) => r.replied).length, reply: n('reply'), followup: n('followup'), waiting: n('waiting'), later: n('later'),
+      booked: pipeline.filter((r) => /Meeting booked/i.test(r.tags)).length}];
+  }
+});
+
+window.flyLevel = (tags) => {
+  const t = tags || '';
+  if (/Meeting booked|Customer/i.test(t)) return 't-book';
+  if (/High priority/i.test(t)) return 't-hi';
+  if (/(^|, )Interested/i.test(t)) return 't-int';
+  if (/Partner/i.test(t)) return 't-partner';
+  if (/Low fit|Not interested|Ghosted|Competitor/i.test(t)) return 't-low';
+  return 't-none';
+};
+window.flyTagCls = (t) => /meeting booked|customer/i.test(t) ? 't-book' : /high priority/i.test(t) ? 't-hi' : /^interested$/i.test(t) ? 't-int' : /partner/i.test(t) ? 't-partner' : /low fit|not interested|ghosted|competitor/i.test(t) ? 't-low' : '';
+window.flyEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+window.flyTagChips = (tags) => {
+  const box = flyEl('div', 'bx-card-tags');
+  const list = tags ? tags.split(', ').filter(Boolean) : [];
+  if (!list.length) box.append(flyEl('span', 'bx-tag t-none', 'No tag yet'));
+  list.forEach((t) => box.append(flyEl('span', `bx-tag ${flyTagCls(t)}`, t)));
+  return box;
+};
+window.flyDate = (s) => { if (!s) return ''; const d = new Date(s + 'T12:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}); };
+window.flySafeUrl = (u) => /^https?:\/\//.test(u || '') ? u : null;
+window.flyInitials = (n) => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+window.flyCopyBtn = (label, text, node) => {
+  const btn = flyEl('button', 'bx-btn sm', label); btn.type = 'button';
+  btn.addEventListener('click', () => {
+    const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = label; }, 1500); };
+    const fallback = () => { node.classList.add('open'); const s = window.getSelection(); const rg = document.createRange(); rg.selectNodeContents(node); s.removeAllRanges(); s.addRange(rg); btn.textContent = 'Selected, press ⌘C'; };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+  return btn;
+};
+
+dash.draw('num', (el) => {
+  const d = dash.data(el.dataset.source);
+  const v = d.status === 'ok' && d.data && d.data[0] ? d.data[0][el.dataset.field] : null;
+  if (v == null) { el.textContent = '—'; el.classList.toggle('dash-skeleton', d.status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  el.textContent = el.dataset.fmt === 'pct' ? `${v}%` : d3.format(',')(v);
+});
+
+dash.draw('queue', (el) => {
+  const d = dash.data('pipeline');
+  if (d.status === 'loading') { el.replaceChildren(); el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status === 'error') { el.replaceChildren(flyEl('p', 'bx-err', "Couldn't load replies from Dripify.")); return; }
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const rows = d.data.filter((r) => r.group === el.dataset.group);
+  if (!rows.length) { el.replaceChildren(flyEl('p', 'bx-empty', el.dataset.group === 'reply' ? 'Nobody is waiting on a reply from you right now.' : 'No follow-ups due right now.')); return; }
+  el.replaceChildren(...rows.map((r) => {
+    const card = flyEl('article', `bx-card ${r.level}`);
+    const head = flyEl('div', 'bx-card-head');
+    const who = flyEl('div', 'bx-who');
+    const url = flySafeUrl(r.profileUrl);
+    const name = flyEl(url ? 'a' : 'span', 'bx-name', r.name);
+    if (url) { name.href = url; name.target = '_blank'; name.rel = 'noopener'; }
+    who.append(name, flyEl('div', 'bx-role', [r.title, r.company].filter(Boolean).join(' · ')));
+    head.append(flyEl('div', `bx-av ${r.level}`, flyInitials(r.name)), who);
+    card.append(head, flyTagChips(r.tags), flyEl('p', 'bx-said', r.said));
+    const next = flyEl('div', 'bx-next');
+    const ns = flyEl('span'); ns.append('Next: ', flyEl('strong', null, r.nextStep)); next.append(ns);
+    if (r.due) next.append(flyEl('span', 'bx-due', flyDate(r.due)));
+    card.append(next);
+    if (r.needs) card.append(flyEl('div', 'bx-needs', `⚑ ${r.needs}`));
+    const msgs = [r.draft, r.draft2].filter(Boolean);
+    msgs.forEach((text, i) => {
+      const box = flyEl('div', 'bx-msg');
+      const lab = flyEl('div', 'bx-msg-l');
+      const q = flyEl('blockquote', 'bx-draft', text);
+      lab.append(flyEl('span', null, msgs.length > 1 ? `Message ${i + 1}` : 'Message'), flyCopyBtn('Copy', text, q));
+      box.append(lab, q);
+      card.append(box);
+    });
+    if (url) { const act = flyEl('div', 'bx-actions'); const li = flyEl('a', 'bx-btn ghost', 'Open LinkedIn ↗'); li.href = url; li.target = '_blank'; li.rel = 'noopener'; act.append(li); card.append(act); }
+    return card;
+  }));
+});
+
+dash.draw('rows', (el) => {
+  const d = dash.data('pipeline');
+  if (d.status === 'loading') { el.replaceChildren(); el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const rows = d.data.filter((r) => r.group === el.dataset.group).sort((a, b) => a.levelRank - b.levelRank);
+  if (!rows.length) { el.replaceChildren(flyEl('p', 'bx-empty', 'Nothing here right now.')); el.style.padding = '14px 16px'; return; }
+  el.style.padding = '';
+  el.replaceChildren(...rows.map((r) => {
+    const row = flyEl('div', 'bx-row');
+    const nm = flyEl('div', 'nm');
+    const url = flySafeUrl(r.profileUrl);
+    if (url) { const a = flyEl('a', null, r.name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; nm.append(a); } else nm.append(r.name);
+    const what = flyEl('div', 'what', r.needs ? `${r.said} ⚑ ${r.needs}` : r.said);
+    const tg = flyTagChips(r.tags); tg.className = 'tg';
+    const due = r.due ? flyEl('span', 'bx-due', (r.group === 'waiting' ? 'Nudge ' : '') + flyDate(r.due)) : flyEl('span');
+    row.append(nm, what, tg, due);
+    return row;
+  }));
+});
+
+window.flyPillars = {Insight: ['I', 'p-insight'], Mindset: ['M', 'p-mindset'], Proof: ['P', 'p-proof'], Authority: ['A', 'p-authority'], Connection: ['C', 'p-connection'], Transition: ['T', 'p-transition']};
+window.flyPostDay = null;
+window.flyPostDays = (rows) => [...new Set(rows.map((r) => r.date).filter(Boolean))].sort().reverse();
+
+dash.draw('postday', (sel) => {
+  const d = dash.data('posts');
+  const days = d.status === 'ok' && Array.isArray(d.data) ? flyPostDays(d.data) : [];
+  sel.replaceChildren(...days.map((day, i) => new Option(flyDate(day) + (i === 0 ? '  (newest)' : ''), day)));
+  sel.value = window.flyPostDay && days.includes(window.flyPostDay) ? window.flyPostDay : (days[0] || '');
+  sel.onchange = () => { window.flyPostDay = sel.value; dash.draw('posts'); };
+});
+
+dash.draw('posts', (el) => {
+  const d = dash.data('posts');
+  if (d.status === 'loading') { el.replaceChildren(); el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status === 'error') { el.replaceChildren(flyEl('p', 'bx-err', "Couldn't load the daily posts.")); return; }
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.replaceChildren(); return; }
+  const days = flyPostDays(d.data);
+  const day = window.flyPostDay && days.includes(window.flyPostDay) ? window.flyPostDay : days[0];
+  if (!day) { el.replaceChildren(flyEl('p', 'bx-empty', 'No posts yet. Say "daily posts" and Claude will write today\'s three.')); return; }
+  const rows = d.data.filter((r) => r.date === day).sort((a, b) => Number(a.slot) - Number(b.slot));
+  el.replaceChildren(...rows.map((r, i) => {
+    const [letter, cls] = flyPillars[r.pillar] || ['•', ''];
+    const card = flyEl('article', `bx-post ${cls}`);
+    const top = flyEl('div', 'bx-post-top');
+    top.append(flyEl('div', 'bx-post-l', letter), flyEl('span', 'bx-post-p', r.pillar || 'Post'), flyEl('span', 'bx-post-n', `${i + 1} of ${rows.length} · ${String(r.body || '').split(/\s+/).filter(Boolean).length} words`));
+    card.append(top, flyEl('p', 'bx-post-hook', r.hook || ''));
+    if (r.angle) card.append(flyEl('p', 'bx-post-angle', r.angle));
+    const body = flyEl('blockquote', 'bx-post-body', r.body || '');
+    card.append(body);
+    const act = flyEl('div', 'bx-actions');
+    const more = flyEl('button', 'bx-btn sm ghost', 'Read full post'); more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => { const open = body.classList.toggle('open'); more.textContent = open ? 'Show less' : 'Read full post'; more.setAttribute('aria-expanded', String(open)); });
+    const li = flyEl('a', 'bx-btn sm ghost', 'Open LinkedIn ↗'); li.href = 'https://www.linkedin.com/feed/?shareActive=true'; li.target = '_blank'; li.rel = 'noopener';
+    act.append(flyCopyBtn('Copy post', r.body || '', body), more, li);
+    card.append(act);
+    return card;
+  }));
+});
+
+dash.draw('funnel', {
+  mount: (el) => {
+    const tip = flyEl('div', 'bx-tip'); tip.hidden = true;
+    const body = flyEl('div'); body.style.display = 'contents';
+    el.append(body, tip);
+    return {tip, body};
+  },
+  update: (el, {tip, body}) => {
+    const d = dash.data('campaigns');
+    if (d.status === 'loading') { body.replaceChildren(); el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    if (d.status === 'error') { body.replaceChildren(flyEl('p', 'bx-err', "Couldn't load campaign stats from Dripify.")); return; }
+    if (d.status !== 'ok') { body.replaceChildren(); return; }
+    const max = Math.max(1, ...d.data.map((r) => Number(r.contacted) || 0));
+    const pct = (a, b) => (b ? Math.round(a / b * 100) : 0) + '%';
+    const colors = ['var(--bx-juniper)', 'var(--bx-sand)', 'var(--bx-ember)'];
+    body.replaceChildren(...d.data.map((r) => {
+      const card = flyEl('div', 'bx-camp');
+      const top = flyEl('div', 'bx-camp-top');
+      top.append(flyEl('div', 'bx-camp-name', r.campaign), flyEl('div', 'bx-camp-meta', `${d3.format(',')(r.contacted)} / ${d3.format(',')(r.totalLeads)} contacted · ${d3.format(',')(r.gettingReady)} on deck`));
+      const stages = flyEl('div', 'bx-stages');
+      stages.setAttribute('role', 'img');
+      stages.setAttribute('aria-label', `${r.campaign}: ${r.contacted} contacted, ${r.accepted} accepted, ${r.replied} replied`);
+      const vals = [['Contacted', Number(r.contacted) || 0], ['Accepted', Number(r.accepted) || 0], ['Replied', Number(r.replied) || 0]];
+      vals.forEach(([label, v], i) => {
+        if (i > 0) stages.append(flyEl('div', 'bx-conv', pct(v, vals[i - 1][1])));
+        const st = flyEl('div', 'bx-stage');
+        const col = flyEl('div', 'bx-col');
+        const bar = flyEl('div');
+        bar.style.height = `${Math.max(3, v / max * 100)}%`;
+        bar.style.background = `linear-gradient(180deg, ${colors[i]}, color-mix(in srgb, ${colors[i]} 35%, transparent))`;
+        col.append(bar);
+        col.addEventListener('pointermove', (e) => {
+          const box = el.getBoundingClientRect();
+          const rate = i === 0 ? '' : ` · ${pct(v, r.contacted)} of contacted`;
+          tip.textContent = `${r.campaign}: ${v} ${label.toLowerCase()}${rate}`;
+          tip.hidden = false;
+          tip.style.left = `${Math.max(0, Math.min(e.clientX - box.left + 12, box.width - tip.offsetWidth - 4))}px`;
+          tip.style.top = `${e.clientY - box.top - 36}px`;
+        });
+        col.addEventListener('pointerleave', () => { tip.hidden = true; });
+        st.append(flyEl('div', 'num', d3.format(',')(v)), col, flyEl('div', 'lbl', label));
+        stages.append(st);
+      });
+      card.append(top, stages);
+      return card;
+    }));
+  }
+});
+
+dash.draw('table', (tb) => {
+  const d = dash.data('pipeline');
+  if (d.status === 'error') { const tr = flyEl('tr'); const td = flyEl('td', 'bx-err', "Couldn't load replies from Dripify."); td.colSpan = 5; tr.append(td); tb.replaceChildren(tr); return; }
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  tb.replaceChildren(...d.data.filter((r) => r.replied).map((r) => {
+    const tr = flyEl('tr'); tr.dataset.key = r.leadId;
+    const tags = flyEl('div', 'bx-tags');
+    (r.tags ? r.tags.split(', ') : []).forEach((t) => tags.append(flyEl('span', `bx-tag ${flyTagCls(t)}`, t)));
+    const tagTd = flyEl('td'); tagTd.append(tags);
+    tr.append(flyEl('td', 'nm', r.name), flyEl('td', 'role', [r.title, r.company].filter(Boolean).join(' · ')), flyEl('td', null, r.campaign), tagTd, flyEl('td', null, r.nextStep));
+    return tr;
+  }));
+});
+</script>
