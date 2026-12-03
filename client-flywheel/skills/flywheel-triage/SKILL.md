@@ -91,10 +91,10 @@ If an existing tag looks wrong (tagged Ghosted but they replied), flag it in the
 
 ## Update the dashboard (every triage, and after sending)
 
-The dashboard's slug is in the profile. Its reply queue reads the triage notes file in `datasets/triage`. Any lead who replied with no note shows as "Replied since the last triage", so always refresh the notes:
+The dashboard's slug is in the profile. Its reply queue reads the triage notes file in `datasets/triage`. It also checks each thread live, so new replies show even between triages, but only a fresh note adds the drafts. Always refresh the notes:
 
 1. `db_get` `datasets/triage`, then `read_asset` the `/_blob/<id>` in its `source.url` (none yet: start from `[]`).
-2. One entry per lead: `{"leadId", "bucket": "reply|followup|waiting|later|none", "said", "nextStep", "due": "YYYY-MM-DD", "needs", "draft", "draft2", "tags"}`. Keep every existing entry; only change or add. After sending, move those leads to `waiting` with a nudge date about 2 days out and clear their drafts.
+2. One entry per lead: `{"leadId", "bucket": "reply|followup|waiting|later|none", "said", "nextStep", "due": "YYYY-MM-DD", "needs", "draft", "draft2", "tags", "asOf"}`. `asOf` is the ISO time you read that thread. The page compares it to Dripify live: anyone who writes after `asOf` shows as "New since the last triage" with their words, and a lead you replied to after `asOf` moves to waiting. Write a note for **every** lead you read, including no-action ones (bucket `none`). Keep every existing entry; only change or add. After sending, move those leads to `waiting` with a nudge date about 2 days out and clear their drafts.
 3. Write the JSON to a temp file, `upload_asset` it to the dashboard, then `db_write` `update` on `datasets/triage` with `ifVersion`, the new `source.url` and `source.name`, and `updated: {at: <now ISO>, by: "Claude"}`.
 
 ## Learning
