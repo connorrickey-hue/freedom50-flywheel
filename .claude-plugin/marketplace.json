@@ -7,7 +7,7 @@
       "name": "client-flywheel",
       "source": "./client-flywheel",
       "description": "The Client Flywheel: LinkedIn outreach triage, DM drafts in a proven style, daily IMPACT posts and a live dashboard for your video business.",
-      "version": "0.1.1"
+      "version": "0.1.2"
     }
   ]
 }

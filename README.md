@@ -8,7 +8,7 @@ The Client Flywheel turns LinkedIn into booked calls for your video business:
 
 ## What you need
 - A Claude plan with the Claude desktop app (for the dashboard and the morning schedule)
-- Dripify, with the Dripify connector turned on in Claude
+- Dripify on the Advanced plan, added to Claude as a custom connector with your Dripify API key (step 1 of [STUDENT-INSTALL.md](STUDENT-INSTALL.md))
 - Optional: Claude in Chrome, as a backup way to read your inbox
 
 ## Install

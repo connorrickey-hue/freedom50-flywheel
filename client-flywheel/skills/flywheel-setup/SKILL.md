@@ -17,7 +17,7 @@ If `HOME_DIR/profile.md` already exists, this is an update: read it, show what's
 
 Check quietly, then report in one short list what's ready and what's missing:
 
-1. **Dripify connector.** Call `list_campaigns`. If the tool doesn't exist, ask them to connect Dripify in Claude (Settings, Connectors), then come back. Nothing works without it.
+1. **Dripify connector.** Call `list_campaigns`. If the tool doesn't exist, Dripify isn't connected. It isn't in Claude's connector list: they add it as a custom connector in the Claude desktop app (Customize, Connectors, Add, Add custom connector), named `Dripify`, server `https://app.dripify.com/api/v1/mcp`, Authentication "No sign-in", and a required request header `X-Api-Key` holding their Dripify API key (Dripify Settings, Integrations, API Key; it starts with `dp_`). Point them to step 1 of STUDENT-INSTALL.md, tell them never to paste the key into this chat, and have them start a new session once it's added. Nothing works without it.
 2. **Artifact tools** (`guide`, `create_from_type`, `db_write`, `upload_asset`, `db_get`). Needed for the dashboard. If missing, say the dashboard needs the Claude desktop app or claude.ai with artifacts on, and continue with the profile.
 3. **Scheduled tasks** (`create_scheduled_task`). Needed for posts that arrive every morning. If missing, they can still say "daily posts" by hand. Mention that.
 4. **Claude in Chrome** (optional). It's a backup for reading the inbox if the connector rate-limits.
