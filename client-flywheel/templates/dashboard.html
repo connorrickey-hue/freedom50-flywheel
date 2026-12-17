@@ -147,6 +147,15 @@ a.bx-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bx-post-body { margin: 0; padding: 14px 16px; border-radius: 12px; background: rgba(14,19,17,.7); border: 1px solid var(--bx-line); font-size: 13.5px; line-height: 1.55; color: #D5DBD6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: hidden; position: relative; }
 .bx-post-body.open { max-height: none; }
 .bx-post-body:not(.open)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(rgba(14,19,17,0), rgba(14,19,17,.97)); }
+.bx-btn.bx-rm { margin-left: auto; color: var(--bx-muted); border-color: var(--bx-line); }
+.bx-btn.bx-rm:hover { color: var(--bx-ember); border-color: rgba(255,138,61,.5); }
+.bx-btn.bx-rm:disabled { opacity: .6; cursor: default; }
+.bx-group.removed .bx-group-head .c { color: var(--bx-dim); }
+.bx-group.removed summary { cursor: pointer; list-style: none; }
+.bx-group.removed summary::-webkit-details-marker { display: none; }
+.bx-group.removed summary h3::after { content: " ▸"; color: var(--bx-dim); }
+.bx-group.removed[open] summary h3::after { content: " ▾"; }
+.bx-group.removed .bx-rows { margin-top: 14px; }
 .bx-foot { font-size: 12px; color: var(--bx-dim); max-width: 70ch; line-height: 1.6; margin: 0; }
 
 @media (max-width: 760px) {
@@ -199,6 +208,8 @@ a.bx-name:hover { text-decoration: underline; text-underline-offset: 3px; }
       <div class="bx-rows" data-draw="rows" data-source="pipeline" data-group="waiting"></div></div>
     <div class="bx-group later"><div class="bx-group-head"><h3>Booked and later</h3><span class="c" data-draw="num" data-source="queue_counts" data-field="later" data-row="0">—</span><p>Calls on the calendar and leads to pick back up later.</p></div>
       <div class="bx-rows" data-draw="rows" data-source="pipeline" data-group="later"></div></div>
+    <details class="bx-group removed" id="removed"><summary class="bx-group-head"><h3>Removed from queue</h3><span class="c" data-draw="num" data-source="queue_counts" data-field="removed" data-row="0">—</span><p>People you took out with Remove. They stay out of the queue and out of future triages, even if they message again. Restore puts them back.</p></summary>
+      <div class="bx-rows" data-draw="removedrows" data-source="pipeline hidden"></div></details>
   </section>
 
   <section id="daily-posts">
@@ -317,11 +328,13 @@ dash.calc('totals', {
   }
 });
 dash.calc('pipeline', {
-  inputs: [...flyCamps.map((c) => `${c.key}_replied`), ...flyCamps.map((c) => `${c.key}_ended`), 'triage'],
+  inputs: [...flyCamps.map((c) => `${c.key}_replied`), ...flyCamps.map((c) => `${c.key}_ended`), 'triage', 'hidden'],
   title: 'Replies and follow-ups with triage notes',
-  description: 'Each paused lead, plus ended-sequence leads with notes, joined to the last triage. Group says who owes the next message. Label comes from the live Dripify tags.',
+  description: 'Each paused lead, plus ended-sequence leads with notes, joined to the last triage. Group says who owes the next message; leads you removed go to the removed group whatever they send. Label comes from the live Dripify tags.',
   fn: (...repliedThenEndedThenNotes) => {
-    const notes = repliedThenEndedThenNotes.at(-1);
+    const hidden = repliedThenEndedThenNotes.at(-1);
+    const notes = repliedThenEndedThenNotes.at(-2);
+    const gone = new Set((Array.isArray(hidden) ? hidden : []).map((h) => String(h.leadId || h.id)));
     const n = flyCamps.length;
     const replied = repliedThenEndedThenNotes.slice(0, n).flat();
     const endedAll = repliedThenEndedThenNotes.slice(n, 2 * n).flat();
@@ -344,6 +357,7 @@ dash.calc('pipeline', {
       else if (l.lastDir === 'NONE') row = {...blank, group: 'none', said: 'No messages yet.', nextStep: ''};
       else row = {...blank, group: 'reply', said: "Couldn't check this thread just now. Open it in Dripify.", nextStep: 'Read and reply'};
       if (/Meeting booked/i.test(tags)) row.group = 'later';
+      if (gone.has(String(l.leadId))) row.group = 'removed';
       const level = flyLevel(tags);
       return {...l, tags, ...row, level, levelRank: rank[level] ?? 9,
         replied: fresh || (note ? (!l.ended || note.bucket === 'reply') : (!l.ended && l.lastDir !== 'NONE'))};
@@ -356,7 +370,7 @@ dash.calc('queue_counts', {
   description: 'How many leads sit in each group, how many have replied, and how many are booked.',
   fn: (pipeline) => {
     const n = (g) => pipeline.filter((r) => r.group === g).length;
-    return [{replied: pipeline.filter((r) => r.replied).length, reply: n('reply'), followup: n('followup'), waiting: n('waiting'), later: n('later'),
+    return [{replied: pipeline.filter((r) => r.replied).length, reply: n('reply'), followup: n('followup'), waiting: n('waiting'), later: n('later'), removed: n('removed'),
       booked: pipeline.filter((r) => /Meeting booked/i.test(r.tags)).length}];
   }
 });
@@ -432,8 +446,49 @@ dash.draw('queue', (el) => {
       box.append(lab, q);
       card.append(box);
     });
-    if (url) { const act = flyEl('div', 'bx-actions'); const li = flyEl('a', 'bx-btn ghost', 'Open LinkedIn ↗'); li.href = url; li.target = '_blank'; li.rel = 'noopener'; act.append(li); card.append(act); }
+    const act = flyEl('div', 'bx-actions');
+    if (url) { const li = flyEl('a', 'bx-btn ghost', 'Open LinkedIn ↗'); li.href = url; li.target = '_blank'; li.rel = 'noopener'; act.append(li); }
+    const rm = flyEl('button', 'bx-btn ghost bx-rm', 'Remove'); rm.type = 'button';
+    rm.title = 'Take this person out of the queue for good. You can restore them under Removed from queue.';
+    rm.addEventListener('click', async () => {
+      rm.disabled = true; rm.textContent = 'Removing…';
+      try { await flyHide(r.leadId, r.name, true); card.hidden = true; }
+      catch (e) { rm.disabled = false; rm.textContent = "Couldn't save, try again"; }
+    });
+    act.append(rm);
+    card.append(act);
     return card;
+  }));
+});
+
+window.flyHide = async (leadId, name, on) => {
+  const db = await claude.use('db');
+  const doc = db.doc(`data/queue/hidden/${String(leadId).replace(/[^0-9A-Za-z_-]/g, '')}`);
+  if (on) await doc.set({leadId: String(leadId), name: name || '', at: new Date().toISOString()});
+  else await doc.delete();
+};
+
+dash.draw('removedrows', (el) => {
+  const d = dash.data('pipeline');
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const rows = d.data.filter((r) => r.group === 'removed');
+  if (!rows.length) { el.replaceChildren(flyEl('p', 'bx-empty', 'Nobody removed yet.')); el.style.padding = '14px 16px'; return; }
+  el.style.padding = '';
+  el.replaceChildren(...rows.map((r) => {
+    const row = flyEl('div', 'bx-row');
+    const nm = flyEl('div', 'nm');
+    const url = flySafeUrl(r.profileUrl);
+    if (url) { const a = flyEl('a', null, r.name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; nm.append(a); } else nm.append(r.name);
+    const what = flyEl('div', 'what', [r.title, r.company].filter(Boolean).join(' · '));
+    const tg = flyTagChips(r.tags); tg.className = 'tg';
+    const back = flyEl('button', 'bx-btn sm ghost', 'Restore'); back.type = 'button';
+    back.addEventListener('click', async () => {
+      back.disabled = true; back.textContent = 'Restoring…';
+      try { await flyHide(r.leadId, r.name, false); row.hidden = true; }
+      catch (e) { back.disabled = false; back.textContent = "Couldn't save, try again"; }
+    });
+    row.append(nm, what, tg, back);
+    return row;
   }));
 });
 

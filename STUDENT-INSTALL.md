@@ -78,6 +78,11 @@ Claude asks what time you want 3 post drafts each morning. Posts arrive while th
 
 When there's a new version, run `/plugin marketplace update freedom50` (or `claude plugin marketplace update freedom50` in Terminal), then start a new session.
 
+Some updates change the dashboard page. After updating, say **"update my dashboard"** and Claude rebuilds your page from the new template. Your triage notes, posts and campaign numbers stay as they are.
+
+### What's new
+- **v0.1.3:** a **Remove** button on every reply card. Removed people move to a "Removed from queue" list (with Restore) and every future triage skips them, even if they message again. Triage now also re-checks old drafts, so anyone you already answered yourself moves to "Waiting on them". Say "update my dashboard" to get the button.
+
 ## Common snags
 
 | Problem | Fix |

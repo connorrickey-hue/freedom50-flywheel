@@ -72,6 +72,15 @@ If an existing tag looks wrong (tagged Ghosted but they replied), flag it in the
 - Pull PAUSED and ENDED leads for every campaign in scope.
 - Find every thread where the lead wrote last. In Chrome, click Refresh, then Load more until the list reaches the campaign start.
 - Anything unanswered from an earlier triage carries forward until it's handled.
+- **Before reporting, re-check every open `reply` and `followup` note** with `get_lead_conversation` (`lastMessage.direction`: SENDER = the user, LEAD = them). If the user sent the last message after the note's `asOf`, they already answered on their own: move it to `waiting`, say what they sent, and don't show the old draft.
+
+## Removed leads: skip them for good
+
+The dashboard has a **Remove** button on every card. It writes a doc to the dashboard's `data/queue/hidden` collection (doc id = leadId, fields `leadId, name, at`). At the start of every triage, `db_list` that collection on the dashboard slug from the profile, and treat every leadId in it as removed:
+- Don't open, tag, draft for, or report on them, even if they message again. Don't count them as new replies.
+- Leave their existing note alone. The dashboard already files them under "Removed from queue".
+- Only a Restore click on the dashboard (which deletes the doc) brings someone back. Never add or delete docs there yourself unless the user asks.
+- If `db_list` says the collection or `datasets/hidden` doesn't exist, the dashboard predates v0.1.3: tell the user to say "update my dashboard" to get the Remove button.
 
 ## Report
 

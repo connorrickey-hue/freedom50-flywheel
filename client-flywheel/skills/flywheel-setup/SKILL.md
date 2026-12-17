@@ -1,6 +1,6 @@
 ---
 name: flywheel-setup
-description: One-time setup for the Client Flywheel. Interviews the user about their video business, niche, region, Dripify campaigns, proof and voice, writes their profile, builds their Client Flywheel dashboard, and schedules their daily IMPACT posts. Use when the user says "set up my flywheel", "set up client flywheel", "update my flywheel profile", or when another Client Flywheel skill finds no profile.
+description: One-time setup for the Client Flywheel. Interviews the user about their video business, niche, region, Dripify campaigns, proof and voice, writes their profile, builds their Client Flywheel dashboard, and schedules their daily IMPACT posts. Also upgrades an existing dashboard to the latest template. Use when the user says "set up my flywheel", "set up client flywheel", "update my flywheel profile", "update my dashboard", or when another Client Flywheel skill finds no profile.
 ---
 
 # Client Flywheel setup
@@ -12,6 +12,15 @@ Paths used below:
 - `HOME_DIR` = `~/.claude/client-flywheel/` (create it, plus `examples/` inside it).
 
 If `HOME_DIR/profile.md` already exists, this is an update: read it, show what's there in a short summary, ask what changed, edit only that, and skip the steps that are already done (an existing dashboard slug means don't build another).
+
+### Updating an existing dashboard ("update my dashboard")
+
+Use this after a plugin update, or when the triage skill says the dashboard is out of date. Keep the same dashboard and all its data; only the page and any missing datasets change.
+1. Read the dashboard slug from the profile. `db_get` its `files/index.html` and copy two values out of it: the eyebrow text (inside `<div class="bx-eyebrow"><span>…</span>`) and the campaigns array (the JSON after `window.flyCamps = `). Don't guess them.
+2. Fill `PLUGIN/templates/dashboard.html` with those two values, exactly as in Step 4 below, and check that no `__` token is left.
+3. If `datasets/hidden` doesn't exist, create it (see Step 4). Leave `datasets/triage`, `datasets/posts` and the campaign datasets alone.
+4. `db_write` `set` on `files/index.html` with `{"text": <the filled template>}`.
+5. Check the page as in Step 4 (`db_whoami`, then `data/users/<id>/check` and `runs`), fix anything that failed, and tell the user to reload the dashboard. Say what's new: a Remove button on each card, and a "Removed from queue" list with Restore.
 
 ## Step 1: Check the tools
 
@@ -61,6 +70,7 @@ Write `HOME_DIR/profile.md` from the template with everything confirmed. Set the
      - `datasets/k_ended`: `{"title": "NAME sequence ended", "description": "NAME leads whose sequence finished without a reply.", "source": {"kind": "call", "connector": "Dripify", "tool": "list_campaign_leads", "args": {"campaignId": ID, "status": "PROCESSING_ENDED", "limit": 100}}}`
    - `datasets/triage`: `{"title": "Triage notes", "description": "Claude's read of each lead from the latest inbox triage: group, what they said, next step and a two-part draft.", "schedule": "Updated each time you ask Claude to triage Dripify.", "source": {"kind": "file", "url": "<triage blob url>", "name": "triage-notes.json", "format": "json"}, "updated": {"at": "<now ISO>", "by": "Claude"}}`
    - `datasets/posts`: `{"title": "Daily LinkedIn posts", "description": "Three post drafts a day from the IMPACT framework, kept as an archive.", "schedule": "Claude adds three new posts every morning.", "source": {"kind": "file", "url": "<posts blob url>", "name": "posts.json", "format": "json"}, "updated": {"at": "<now ISO>", "by": "Claude"}}`
+   - `datasets/hidden`: `{"title": "Removed from queue", "description": "Leads the user removed from the reply queue with the Remove button.", "source": {"kind": "store", "path": "data/queue/hidden"}}`
    - `files/index.html`: `{"text": "<the filled template>"}`
 
    Use the connector name exactly as claude.ai lists it, without any prefix your session adds. "Dripify" is the usual name.
